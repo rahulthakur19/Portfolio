@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rahul Thakur | Software Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: '#4f46e5', // Indigo 600
+                        dark: '#0f172a',    // Slate 900
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #818cf8;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b; 
+        }
+        .skill-tag {
+            transition: all 0.3s ease;
+        }
+        .skill-tag:hover {
+            transform: translateY(-2px);
+            background: rgba(79, 70, 229, 0.4);
+            border-color: #818cf8;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- 3D Background Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex-shrink-0 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <h1 class="text-2xl font-bold tracking-wider text-white">RT<span class="text-indigo-400">.</span></h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#about" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                        <a href="#experience" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Experience</a>
+                        <a href="#projects" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Projects</a>
+                        <a href="#contact" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-all transform hover:scale-105 shadow-lg hover:shadow-indigo-500/50">Contact Me</a>
+                    </div>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu Panel -->
+        <div class="md:hidden hidden glass-card absolute w-full border-t-0" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#about" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">About</a>
+                <a href="#experience" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Experience</a>
+                <a href="#projects" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Projects</a>
+                <a href="#contact" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center justify-center px-4 relative pt-16">
+        <div class="max-w-4xl w-full text-center z-10">
+            <div class="inline-block mb-4 px-3 py-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 text-sm font-semibold tracking-wide animate-fade-in-up">
+                PORTFOLIO 2024
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight leading-tight">
+                Hi, I'm <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Rahul Thakur</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Software Developer specializing in scalable backend systems, microservices, and full-stack solutions using Java Spring Boot & React.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#projects" class="w-full sm:w-auto px-8 py-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg transition-all transform hover:scale-105 shadow-lg hover:shadow-indigo-500/30">
+                    View My Work
+                </a>
+                <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-lg glass-card hover:bg-white/10 text-white font-bold text-lg transition-all">
+                    Get In Touch
+                </a>
+            </div>
+            
+            <div class="mt-12 flex justify-center gap-6">
+                <a href="https://github.com" target="_blank" class="text-gray-400 hover:text-white text-2xl transition-colors transform hover:scale-110"><i class="fab fa-github"></i></a>
+                <a href="https://linkedin.com" target="_blank" class="text-gray-400 hover:text-blue-400 text-2xl transition-colors transform hover:scale-110"><i class="fab fa-linkedin"></i></a>
+                <a href="mailto:thakur.rahul1906@gmail.com" class="text-gray-400 hover:text-red-400 text-2xl transition-colors transform hover:scale-110"><i class="fas fa-envelope"></i></a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <a href="#about" class="text-gray-500 hover:text-white transition-colors">
+                <i class="fas fa-chevron-down text-2xl"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- About & Skills Section -->
+    <section id="about" class="py-20 px-4 relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+                
+                <!-- About Text -->
+                <div class="glass-card p-8 rounded-2xl">
+                    <h2 class="text-3xl font-bold text-white mb-6 flex items-center gap-3">
+                        <i class="fas fa-user-astronaut text-indigo-400"></i> About Me
+                    </h2>
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        I am a passionate Software Developer based in India, currently working at <strong class="text-white">Visteon</strong>. My journey began with a strong foundation in Computer Science from KLE Technological University.
+                    </p>
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        I specialize in building robust backend architectures using <strong class="text-indigo-300">Spring Boot</strong> and <strong class="text-indigo-300">Microservices</strong>. I thrive on optimizing database queries, reducing API response times, and ensuring system scalability.
+                    </p>
+                    
+                    <div class="border-t border-gray-700 pt-6 mt-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Education</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm text-indigo-300 mb-1">Dec 2020 - May 2024</div>
+                                <div class="text-white font-medium">Bachelor of Engineering in Computer Science</div>
+                                <div class="text-gray-400 text-sm">KLE Technological University, Hubli</div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm text-indigo-300 mb-1">Jun 2017 - May 2019</div>
+                                <div class="text-white font-medium">Higher Secondary</div>
+                                <div class="text-gray-400 text-sm">Shree Jain Vidyalaya, Kolkata</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills Cloud -->
+                <div>
+                    <div class="glass-card p-8 rounded-2xl mb-8">
+                        <h2 class="text-3xl font-bold text-white mb-6 flex items-center gap-3">
+                            <i class="fas fa-code text-indigo-400"></i> Technical Arsenal
+                        </h2>
+                        
+                        <div class="mb-6">
+                            <h3 class="text-sm uppercase tracking-wider text-gray-400 mb-3 font-semibold">Languages</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">Java</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">Python</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">C/C++</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">JavaScript</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">SQL</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-sm uppercase tracking-wider text-gray-400 mb-3 font-semibold">Frameworks & Tech</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">Spring Boot</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">Microservices</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">React</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">Node.js</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">React Native</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">Hibernate</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-sm uppercase tracking-wider text-gray-400 mb-3 font-semibold">Tools & Cloud</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">Docker</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">GCP</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">Git</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">PostgreSQL</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">MongoDB</span>
+                                <span class="skill-tag px-3 py-1 rounded-md bg-slate-700/50 border border-slate-600 text-indigo-100 text-sm">VS Code</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="py-20 px-4 relative">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-4xl font-bold text-white mb-16 text-center">Professional Journey</h2>
+            
+            <div class="relative border-l border-indigo-500/30 ml-3 md:ml-6 space-y-12">
+                
+                <!-- Job 1 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[9px] top-2 w-5 h-5 rounded-full bg-indigo-600 border-4 border-slate-900 shadow-lg shadow-indigo-500/50"></div>
+                    <div class="glass-card p-6 rounded-xl hover:bg-slate-800/50 transition duration-300">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Software Developer</h3>
+                                <p class="text-indigo-400 font-medium">Visteon <span class="text-gray-500 text-sm ml-2">• Goa, India</span></p>
+                            </div>
+                            <span class="text-sm text-gray-400 mt-2 md:mt-0 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">Jan 2024 - Present</span>
+                        </div>
+                        <ul class="list-disc list-inside text-gray-300 space-y-2 marker:text-indigo-500">
+                            <li>Developed a Spring Boot-based backend for OEM infotainment systems ensuring efficient data processing.</li>
+                            <li>Optimized database queries, reducing API response time by 40%.</li>
+                            <li>Implemented caching strategies, decreasing data retrieval times by 60%.</li>
+                            <li>Developed scalable microservices, increasing system scalability by 35% and reducing server costs by 25%.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Job 2 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[9px] top-2 w-5 h-5 rounded-full bg-indigo-900 border-4 border-slate-900"></div>
+                    <div class="glass-card p-6 rounded-xl hover:bg-slate-800/50 transition duration-300">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Software Developer Intern</h3>
+                                <p class="text-indigo-400 font-medium">Thinnai <span class="text-gray-500 text-sm ml-2">• Bangalore, India</span></p>
+                            </div>
+                            <span class="text-sm text-gray-400 mt-2 md:mt-0 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">Mar 2023 - Jun 2023</span>
+                        </div>
+                        <ul class="list-disc list-inside text-gray-300 space-y-2 marker:text-indigo-500">
+                            <li>Collaborated to develop APIs for slot booking, Razorpay payment integration, and Customer support.</li>
+                            <li>Improved user interaction and screen adaptiveness by fixing frontend bugs.</li>
+                            <li>Managed AWS infrastructure ensuring smooth operation and cost-efficiency.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Job 3 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[9px] top-2 w-5 h-5 rounded-full bg-indigo-900 border-4 border-slate-900"></div>
+                    <div class="glass-card p-6 rounded-xl hover:bg-slate-800/50 transition duration-300">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Backend Developer Intern</h3>
+                                <p class="text-indigo-400 font-medium">Rablo.in <span class="text-gray-500 text-sm ml-2">• Bangalore, India</span></p>
+                            </div>
+                            <span class="text-sm text-gray-400 mt-2 md:mt-0 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">Jan 2023 - Mar 2023</span>
+                        </div>
+                        <ul class="list-disc list-inside text-gray-300 space-y-2 marker:text-indigo-500">
+                            <li>Implemented robust Authentication and Payment systems.</li>
+                            <li>Designed RESTful APIs for efficient component communication.</li>
+                            <li>Handled and maintained crucial master data; optimized schemas for scalability.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-white mb-4 text-center">Featured Projects</h2>
+            <p class="text-gray-400 text-center mb-16 max-w-2xl mx-auto">A showcase of technical solutions built with Java, Spring Boot, and Database technologies.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Project 1 -->
+                <div class="glass-card rounded-2xl overflow-hidden group">
+                    <div class="h-2 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-lg bg-indigo-500/20 text-indigo-400">
+                                <i class="fas fa-book text-2xl"></i>
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-github text-xl"></i></a>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3 group-hover:text-indigo-400 transition">Online Bookstore</h3>
+                        <p class="text-gray-300 mb-6 text-sm leading-relaxed">
+                            A full-featured online bookstore with secure authentication and user role management. Designed RESTful APIs for books, orders, and profiles. Integrated secure payment gateways.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mt-auto">
+                            <span class="text-xs font-mono bg-slate-800 text-indigo-300 px-2 py-1 rounded">Java</span>
+                            <span class="text-xs font-mono bg-slate-800 text-indigo-300 px-2 py-1 rounded">Spring Boot</span>
+                            <span class="text-xs font-mono bg-slate-800 text-indigo-300 px-2 py-1 rounded">MySQL</span>
+                            <span class="text-xs font-mono bg-slate-800 text-indigo-300 px-2 py-1 rounded">Thymeleaf</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="glass-card rounded-2xl overflow-hidden group">
+                    <div class="h-2 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 rounded-lg bg-blue-500/20 text-blue-400">
+                                <i class="fas fa-users text-2xl"></i>
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-github text-xl"></i></a>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3 group-hover:text-blue-400 transition">Employee Management System</h3>
+                        <p class="text-gray-300 mb-6 text-sm leading-relaxed">
+                            Developed a system with CRUD operations for employee data handling. Implemented search/filter functionalities and ensured data integrity using Hibernate ORM.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mt-auto">
+                            <span class="text-xs font-mono bg-slate-800 text-blue-300 px-2 py-1 rounded">Spring MVC</span>
+                            <span class="text-xs font-mono bg-slate-800 text-blue-300 px-2 py-1 rounded">PostgreSQL</span>
+                            <span class="text-xs font-mono bg-slate-800 text-blue-300 px-2 py-1 rounded">Hibernate</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 px-4 mb-10">
+        <div class="max-w-3xl mx-auto text-center glass-card rounded-3xl p-10 border border-indigo-500/30 relative overflow-hidden">
+            <!-- Decorative blobs for card -->
+            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 left-0 -mb-10 -ml-10 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl"></div>
+
+            <h2 class="text-3xl font-bold text-white mb-6">Let's Create Something Amazing</h2>
+            <p class="text-gray-300 mb-8">
+                I'm currently available for new opportunities. Whether you have a question or just want to say hi, my inbox is always open!
+            </p>
+            
+            <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-8">
+                <a href="mailto:thakur.rahul1906@gmail.com" class="flex items-center gap-3 bg-slate-800 hover:bg-slate-700 px-6 py-3 rounded-lg transition border border-slate-600 group">
+                    <i class="fas fa-envelope text-indigo-400 group-hover:text-white transition"></i>
+                    <span class="text-gray-300 group-hover:text-white">thakur.rahul1906@gmail.com</span>
+                </a>
+                <div class="flex items-center gap-3 bg-slate-800 px-6 py-3 rounded-lg border border-slate-600">
+                    <i class="fas fa-phone text-indigo-400"></i>
+                    <span class="text-gray-300">9330347664</span>
+                </div>
+            </div>
+
+            <a href="mailto:thakur.rahul1906@gmail.com" class="inline-block px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full text-white font-bold shadow-lg hover:shadow-indigo-500/50 transform hover:-translate-y-1 transition-all">
+                Say Hello
+            </a>
+        </div>
+    </section>
+
+    <footer class="text-center py-8 text-gray-500 text-sm">
+        <p>&copy; 2024 Rahul Thakur. Built with Three.js & Tailwind.</p>
+    </footer>
+
+    <!-- Three.js Logic -->
+    <script>
+        // Scene Setup
+        const scene = new THREE.Scene();
+        
+        // Fog for depth
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.002);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 30;
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Particles - "Neural Network" style
+        const particleCount = 100;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const velocities = []; // To store velocity for each particle
+
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 60;     // x
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 60; // y
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 40; // z
+
+            velocities.push({
+                x: (Math.random() - 0.5) * 0.05,
+                y: (Math.random() - 0.5) * 0.05,
+                z: (Math.random() - 0.5) * 0.05
+            });
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        // Materials
+        const particlesMaterial = new THREE.PointsMaterial({
+            color: 0x818cf8, // Indigo color
+            size: 0.5,
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const particlesMesh = new THREE.Points(geometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Line Material for connections
+        const lineMaterial = new THREE.LineBasicMaterial({
+            color: 0x818cf8,
+            transparent: true,
+            opacity: 0.15
+        });
+
+        // Mouse Interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX);
+            mouseY = (event.clientY - windowHalfY);
+        });
+
+        // Handle Window Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const nav = document.getElementById('navbar');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Add subtle scroll effect to navbar
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-slate-900/90', 'backdrop-blur-md', 'shadow-lg');
+            } else {
+                nav.classList.remove('bg-slate-900/90', 'backdrop-blur-md', 'shadow-lg');
+            }
+        });
+
+        // Animation Loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const positions = particlesMesh.geometry.attributes.position.array;
+            
+            // Smooth interaction movement
+            targetX = mouseX * 0.001;
+            targetY = mouseY * 0.001;
+            
+            particlesMesh.rotation.y += 0.001;
+            particlesMesh.rotation.x += (targetY - particlesMesh.rotation.x) * 0.05;
+            particlesMesh.rotation.y += (targetX - particlesMesh.rotation.y) * 0.05;
+
+            // Move particles and check bounds
+            for(let i = 0; i < particleCount; i++) {
+                const i3 = i * 3;
+                
+                positions[i3] += velocities[i].x;
+                positions[i3 + 1] += velocities[i].y;
+                positions[i3 + 2] += velocities[i].z;
+
+                // Boundary check to keep them in view
+                if(Math.abs(positions[i3]) > 40) velocities[i].x *= -1;
+                if(Math.abs(positions[i3+1]) > 40) velocities[i].y *= -1;
+                if(Math.abs(positions[i3+2]) > 30) velocities[i].z *= -1;
+            }
+            particlesMesh.geometry.attributes.position.needsUpdate = true;
+
+            // Dynamic Lines drawing
+            // We need to find particles close to each other and draw lines
+            // Since creating/destroying geometry every frame is heavy, we'll use a pre-allocated line segments
+            // But for simplicity and performance in this demo, we will just rotate the scene and let the points act as starfield
+            // To make it "Crafty", let's add floating geometric shapes instead of complex line calculations every frame for better performance
+            
+        }
+        
+        // Let's add connecting lines specifically for the "Network" look efficiently
+        const linesGeometry = new THREE.BufferGeometry();
+        const linesMaterial = new THREE.LineBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.15 });
+        const linesMesh = new THREE.LineSegments(linesGeometry, linesMaterial);
+        scene.add(linesMesh);
+
+        function animateNetwork() {
+            requestAnimationFrame(animateNetwork);
+
+            const positions = particlesMesh.geometry.attributes.position.array;
+            
+            // Update particles
+            for(let i = 0; i < particleCount; i++) {
+                const i3 = i * 3;
+                positions[i3] += velocities[i].x;
+                positions[i3 + 1] += velocities[i].y;
+                positions[i3 + 2] += velocities[i].z;
+
+                // Bounce back
+                if(positions[i3] < -50 || positions[i3] > 50) velocities[i].x = -velocities[i].x;
+                if(positions[i3 + 1] < -50 || positions[i3 + 1] > 50) velocities[i].y = -velocities[i].y;
+                if(positions[i3 + 2] < -40 || positions[i3 + 2] > 40) velocities[i].z = -velocities[i].z;
+            }
+            particlesMesh.geometry.attributes.position.needsUpdate = true;
+
+            // Calculate connections
+            const linePositions = [];
+            // Limit connections to avoid performance hit
+            for(let i = 0; i < particleCount; i++) {
+                for(let j = i + 1; j < particleCount; j++) {
+                    const dx = positions[i*3] - positions[j*3];
+                    const dy = positions[i*3+1] - positions[j*3+1];
+                    const dz = positions[i*3+2] - positions[j*3+2];
+                    const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+                    if(dist < 12) {
+                        linePositions.push(
+                            positions[i*3], positions[i*3+1], positions[i*3+2],
+                            positions[j*3], positions[j*3+1], positions[j*3+2]
+                        );
+                    }
+                }
+            }
+
+            linesMesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+
+            // Rotation based on mouse
+            const time = Date.now() * 0.0005;
+            scene.rotation.y = time * 0.1 + (mouseX * 0.0001);
+            scene.rotation.x = (mouseY * 0.0001);
+
+            renderer.render(scene, camera);
+        }
+
+        animateNetwork();
+
+    </script>
+</body>
+</html>
